@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Strength &amp; Run Tracker</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #020617; color: #f1f5f9; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    header { position: sticky; top: 0; z-index: 30; border-bottom: 1px solid #1e293b; background: rgba(2,6,23,.96); backdrop-filter: blur(10px); }
+    header > div { max-width: 896px; margin: auto; padding: 12px 16px; }
+    main { max-width: 896px; margin: auto; padding: 20px 16px; }
+    nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; padding: 6px; border: 1px solid #1e293b; border-radius: 16px; background: #0f172a; }
+    nav button { border: 0; border-radius: 12px; padding: 10px 8px; background: transparent; color: #cbd5e1; font-size: 13px; font-weight: 800; }
+    nav button.bg-lime-400 { background: #a3e635; color: #020617; }
+    .view { display: block; }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .justify-between { justify-content: space-between; }
+    .justify-end { justify-content: flex-end; }
+    .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+    .space-y-2 > * + * { margin-top: 8px; } .space-y-3 > * + * { margin-top: 12px; } .space-y-4 > * + * { margin-top: 16px; }
+    .rounded-xl { border-radius: 12px; } .rounded-2xl { border-radius: 16px; } .rounded-3xl { border-radius: 24px; } .rounded-full { border-radius: 999px; }
+    .border { border: 1px solid #1e293b; } .border-2 { border-width: 2px; }
+    .border-slate-800 { border-color: #1e293b; } .border-slate-700 { border-color: #334155; }
+    .border-lime-400\/50 { border-color: rgba(163,230,53,.5); } .border-sky-500\/30 { border-color: rgba(14,165,233,.3); }
+    .border-emerald-500\/40 { border-color: rgba(16,185,129,.4); } .border-emerald-400\/60 { border-color: rgba(52,211,153,.6); }
+    .border-sky-400\/30 { border-color: rgba(56,189,248,.3); } .border-sky-400\/40 { border-color: rgba(56,189,248,.4); }
+    .bg-slate-950 { background: #020617; } .bg-slate-900 { background: #0f172a; } .bg-slate-800 { background: #1e293b; }
+    .bg-lime-400 { background: #a3e635; } .bg-sky-400 { background: #38bdf8; } .bg-emerald-500\/15 { background: rgba(16,185,129,.15); }
+    .bg-lime-400\/15 { background: rgba(163,230,53,.15); } .bg-sky-400\/15 { background: rgba(56,189,248,.15); } .bg-emerald-500\/15 { background: rgba(16,185,129,.15); }
+    .text-white { color: #fff; } .text-slate-100 { color: #f1f5f9; } .text-slate-200 { color: #e2e8f0; }
+    .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; } .text-slate-500 { color: #64748b; }
+    .text-slate-950 { color: #020617; } .text-lime-300 { color: #bef264; } .text-lime-400 { color: #a3e635; }
+    .text-sky-300 { color: #7dd3fc; } .text-sky-400 { color: #38bdf8; } .text-emerald-300 { color: #6ee7b7; }
+    .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; } .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; } .text-2xl { font-size: 24px; } .text-4xl { font-size: 36px; } .text-6xl { font-size: 60px; } .text-7xl { font-size: 72px; } .text-8xl { font-size: 96px; }
+    .font-bold { font-weight: 700; } .font-black { font-weight: 900; } .uppercase { text-transform: uppercase; }
+    .leading-none { line-height: 1; } .tracking-wider { letter-spacing: .08em; }
+    .p-4 { padding: 16px; } .p-5 { padding: 20px; } .px-2 { padding-left: 8px; padding-right: 8px; } .px-3 { padding-left: 12px; padding-right: 12px; }
+    .px-4 { padding-left: 16px; padding-right: 16px; } .px-5 { padding-left: 20px; padding-right: 20px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+    .py-2\.5 { padding-top: 10px; padding-bottom: 10px; } .py-3 { padding-top: 12px; padding-bottom: 12px; } .py-5 { padding-top: 20px; padding-bottom: 20px; }
+    .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-5 { margin-top: 20px; } .mt-0\.5 { margin-top: 2px; }
+    .mx-auto { margin-left: auto; margin-right: auto; } .ml-auto { margin-left: auto; } .mb-3 { margin-bottom: 12px; }
+    .max-w-md { max-width: 448px; } .max-w-lg { max-width: 512px; } .max-w-4xl { max-width: 896px; } .w-full { width: 100%; } .w-\[92\%\] { width: 92%; } .w-7 { width: 28px; } .w-24 { width: 96px; }
+    .h-full { height: 100%; } .h-3 { height: 12px; } .h-7 { height: 28px; } .h-10 { width: 40px; height: 40px; } .h-6 { height: 24px; } .w-6 { width: 24px; } .max-h-64 { max-height: 256px; }
+    .shrink-0 { flex-shrink: 0; } .flex-wrap { flex-wrap: wrap; } .flex-col { flex-direction: column; } .text-center { text-align: center; } .text-right { text-align: right; } .text-left { text-align: left; }
+    .overflow-hidden { overflow: hidden; } .overflow-y-auto { overflow-y: auto; }
+    .fixed { position: fixed; } .bottom-5 { bottom: 20px; } .left-1\/2 { left: 50%; } .-translate-x-1\/2 { transform: translateX(-50%); } .z-30 { z-index: 30; }
+    .shadow-2xl { box-shadow: 0 25px 50px rgba(0,0,0,.35); }
+    header > div > div:first-child > div > div:first-child { border-radius: 12px; background: linear-gradient(135deg,#a3e635,#10b981); color:#020617; display:flex; align-items:center; justify-content:center; }
+    .grid-cols-3 { grid-template-columns: repeat(3,minmax(0,1fr)); } .grid-cols-4 { grid-template-columns: repeat(4,minmax(0,1fr)); } .col-span-2 { grid-column: span 2 / span 2; }
+    .md\:grid-cols-2, .sm\:grid-cols-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    header button, main button { border: 0; }
+    main button { transition: background .15s, transform .15s; }
+    main button:active { transform: scale(.98); }
+    main input { color: #fff; }
+    #timer > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px; border: 1px solid #1e293b; border-radius: 16px; background: #0f172a; }
+    #timer > div:nth-child(2), #run > div, #week > div, #guide > div { padding: 20px; border: 1px solid #1e293b; border-radius: 24px; background: #0f172a; }
+    #weekList > div { border: 1px solid #1e293b; border-radius: 16px; background: #0f172a; }
+    header > div > div:first-child { display: flex; align-items: center; justify-content: space-between; }
+    header > div > div:first-child > div { display: flex; align-items: center; gap: 12px; }
+    #guideCards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    #sequence button { display: flex; width: 100%; align-items: center; justify-content: space-between; margin-top: 6px; }
+    #runHistory > div { display: flex; align-items: center; justify-content: space-between; }
+    #weekList > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    #weekList > div > div { display: flex; align-items: flex-start; gap: 12px; }
+    #toast { z-index: 50; }
+    .line-through { text-decoration: line-through; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
+    <div class="mx-auto max-w-4xl px-4 py-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-lime-400 to-emerald-500 text-slate-950">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-base font-black sm:text-lg">STRENGTH &amp; RUN <span class="text-lime-400">TRACKER</span></h1>
+            <p class="text-xs text-slate-400">Strength Mon/Wed/Fri • Run Tue/Thu/Sat</p>
+          </div>
+        </div>
+        <button id="mute" type="button" class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold" aria-label="Toggle sound">Sound On</button>
+      </div>
+      <nav class="mt-3 grid grid-cols-4 gap-1.5 rounded-2xl border border-slate-800 bg-slate-900 p-1.5">
+        <button type="button" data-tab="timer" class="tab rounded-xl px-2 py-2.5 text-xs font-bold sm:text-sm">Workout</button>
+        <button type="button" data-tab="week" class="tab rounded-xl px-2 py-2.5 text-xs font-bold sm:text-sm">Week</button>
+        <button type="button" data-tab="run" class="tab rounded-xl px-2 py-2.5 text-xs font-bold sm:text-sm">1.5 Mi Run</button>
+        <button type="button" data-tab="guide" class="tab rounded-xl px-2 py-2.5 text-xs font-bold sm:text-sm">Guide</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl space-y-4 px-4 py-5">
+    <section id="timer" class="view space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase text-slate-400">Rounds</span>
+          <button type="button" data-rounds="2" class="round-btn rounded-lg px-3 py-2 text-xs font-bold">2 Rounds</button>
+          <button type="button" data-rounds="3" class="round-btn rounded-lg px-3 py-2 text-xs font-bold">3 Rounds</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase text-slate-400">Rest</span>
+          <button type="button" data-rest="60" class="rest-btn rounded-lg px-3 py-2 text-xs font-bold">60s</button>
+          <button type="button" data-rest="75" class="rest-btn rounded-lg px-3 py-2 text-xs font-bold">75s</button>
+          <button type="button" data-rest="90" class="rest-btn rounded-lg px-3 py-2 text-xs font-bold">90s</button>
+        </div>
+        <label class="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-bold">
+          <input id="warmup" type="checkbox" checked class="accent-lime-400">
+          3.5m Warm-Up
+        </label>
+      </div>
+
+      <div class="rounded-3xl border-2 border-emerald-500/40 bg-slate-900 p-5 text-center sm:p-7">
+        <div class="flex items-center justify-between text-xs">
+          <span id="phase" class="rounded-full border border-lime-400/30 bg-lime-400/15 px-3 py-1 font-black text-lime-300">WORK</span>
+          <span id="roundLabel" class="font-bold text-slate-400">Round 1 of 2</span>
+        </div>
+        <h2 id="exerciseTitle" class="mt-5 text-2xl font-black sm:text-4xl">Incline Push-Ups</h2>
+        <p id="exerciseTarget" class="mt-1 font-bold text-lime-400">6–12 controlled reps</p>
+        <div id="timerDigits" class="mono mt-5 text-7xl font-black leading-none sm:text-8xl">00:45</div>
+        <div class="mx-auto mt-5 h-3 max-w-md overflow-hidden rounded-full bg-slate-800">
+          <div id="progress" class="h-full w-full bg-gradient-to-r from-lime-400 to-emerald-400 transition-all"></div>
+        </div>
+        <div class="mx-auto mt-5 grid max-w-lg grid-cols-4 gap-2">
+          <button id="previous" type="button" class="rounded-xl bg-slate-800 py-3 text-sm font-bold">Prev</button>
+          <button id="playPause" type="button" class="col-span-2 rounded-xl bg-lime-400 py-3 text-base font-black text-slate-950">START</button>
+          <button id="next" type="button" class="rounded-xl bg-slate-800 py-3 text-sm font-bold">Skip</button>
+        </div>
+        <button id="finishedEarly" type="button" class="mt-4 hidden rounded-xl border border-sky-400/40 bg-sky-400/15 px-5 py-3 text-sm font-bold text-sky-300">Finished Reps — Start Rest</button>
+        <div class="mt-5 flex justify-between border-t border-slate-800 pt-4 text-xs">
+          <button id="resetWorkout" type="button" class="font-bold text-slate-400">Restart workout</button>
+          <span id="stepLabel" class="mono text-slate-400"></span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h3 class="mb-3 text-xs font-black uppercase tracking-wider text-slate-400">Workout Sequence</h3>
+        <div id="sequence" class="max-h-64 space-y-1.5 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <section id="week" class="view hidden space-y-4">
+      <div class="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <div><h2 class="text-xl font-black">Weekly Training Plan</h2><p class="text-xs text-slate-400">Check off each finished day.</p></div>
+        <button id="resetWeek" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold">Reset Week</button>
+      </div>
+      <div id="weekList" class="space-y-3"></div>
+    </section>
+
+    <section id="run" class="view hidden space-y-4">
+      <div class="rounded-3xl border border-sky-500/30 bg-slate-900 p-5 text-center sm:p-7">
+        <span class="rounded-full border border-sky-400/30 bg-sky-400/15 px-3 py-1 text-xs font-black text-sky-300">1.5-MILE RUN</span>
+        <h2 class="mt-4 text-2xl font-black">Run Stopwatch</h2>
+        <div id="runDigits" class="mono mt-4 text-6xl font-black sm:text-7xl">00:00.0</div>
+        <p id="livePace" class="mono mt-2 text-sm font-bold text-sky-400">00:00 /mi</p>
+        <div class="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2">
+          <button id="runToggle" type="button" class="col-span-2 rounded-xl bg-sky-400 py-3 font-black text-slate-950">START RUN</button>
+          <button id="runReset" type="button" class="rounded-xl bg-slate-800 py-3 font-bold">Reset</button>
+        </div>
+        <button id="saveRun" type="button" class="mt-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-300">Log Finished Run</button>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h3 class="font-black">Manual Pace Calculator</h3>
+        <p class="mt-1 text-xs text-slate-400">Enter your 1.5-mile finish time.</p>
+        <div class="mt-4 flex flex-wrap items-end gap-3">
+          <label class="text-xs font-bold text-slate-400">Minutes<input id="minutes" type="number" min="5" max="45" value="15" class="mt-1 block w-24 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 mono font-bold text-white"></label>
+          <label class="text-xs font-bold text-slate-400">Seconds<input id="seconds" type="number" min="0" max="59" value="45" class="mt-1 block w-24 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 mono font-bold text-white"></label>
+          <button id="saveManual" type="button" class="rounded-xl bg-sky-400 px-5 py-2.5 text-sm font-black text-slate-950">Save Run</button>
+          <div class="ml-auto rounded-xl border border-slate-800 bg-slate-950 px-4 py-2"><span class="block text-xs text-slate-400">Pace / Mile</span><strong id="manualPace" class="mono text-lg text-lime-400">10:30 /mi</strong></div>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <div class="mb-3 flex items-center justify-between"><h3 class="font-black">Recent Runs</h3><button id="clearRuns" type="button" class="text-xs font-bold text-slate-400">Clear Log</button></div>
+        <div id="runHistory" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="guide" class="view hidden space-y-4">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h2 class="text-xl font-black">Exercise Guide</h2><p class="mt-1 text-sm text-slate-400">Focus on smooth, controlled reps and good form.</p></div>
+      <div id="guideCards" class="grid gap-4 md:grid-cols-2"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 hidden w-[92%] max-w-md -translate-x-1/2 rounded-2xl border border-lime-400/60 bg-slate-800 px-4 py-3 text-sm font-bold shadow-2xl">
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const exercises = {
+      warmup: { title: 'Dynamic Warm-Up', muscle: 'Full Body', cues: ['Jumping Jacks: 60 seconds.', 'Arm Circles: 30 seconds.', 'Leg Swings: 60 seconds.', 'High Knees or March: 60 seconds.'] },
+      pushups: { title: 'Incline Push-Ups', muscle: 'Chest, shoulders & triceps', cues: ['Hands slightly wider than shoulders.', 'Keep a straight line from head to heels.', 'Lower with elbows at about 45 degrees.', 'Push smoothly back up.'] },
+      squats: { title: 'Bodyweight Squats', muscle: 'Quads & glutes', cues: ['Feet shoulder-width apart.', 'Push hips back as if sitting into a chair.', 'Keep chest lifted and heels planted.', 'Drive through your heels to stand.'] },
+      rows: { title: 'Doorway or Table Rows', muscle: 'Upper back & biceps', cues: ['Use a sturdy, secure surface.', 'Keep your body straight.', 'Pull while squeezing shoulder blades together.', 'Lower slowly.'] },
+      lunges: { title: 'Reverse Lunges', muscle: 'Legs & balance', cues: ['Step backward with control.', 'Keep your front knee above your ankle.', 'Push through the front heel.', 'Switch legs evenly.'] },
+      plank: { title: 'Forearm Plank', muscle: 'Core', cues: ['Elbows under shoulders.', 'Keep a straight line from head to heels.', 'Brace the stomach.', 'Breathe steadily.'] },
+      bridges: { title: 'Glute Bridges', muscle: 'Glutes & hamstrings', cues: ['Feet planted near your glutes.', 'Press through your heels.', 'Lift until knees, hips, and shoulders align.', 'Squeeze for one second, then lower.'] }
+    };
+
+    const weekPlan = [
+      ['Monday','Strength','Full-body strength circuit','Incline push-ups, squats, rows, lunges, plank, bridges','timer'],
+      ['Tuesday','Run','1.5 miles','Comfortable pace around 10:30 per mile','run'],
+      ['Wednesday','Strength','Full-body strength circuit','Keep rest steady and focus on clean form','timer'],
+      ['Thursday','Run','1.5 miles','Warm up with two minutes of brisk walking','run'],
+      ['Friday','Strength','Full-body strength circuit','Add one rep or slightly reduce incline when ready','timer'],
+      ['Saturday','Optional Run','1.5 miles or active play','Run, bike, swim, or take a rest day','run'],
+      ['Sunday','Rest','Complete rest','Light walking or stretching only']
+    ];
+
+    let rounds = 2, rest = 60, includeWarmup = true, steps = [], stepIndex = 0, remaining = 0, running = false, interval = null;
+
+    function buildSteps() {
+      const list = [];
+      if (includeWarmup) list.push(
+        ['warmup','Warm-Up: Jumping Jacks','60 seconds','warmup',60,false],
+        ['warmup','Warm-Up: Arm Circles','30 seconds','warmup',30,false],
+        ['warmup','Warm-Up: Leg Swings','60 seconds','warmup',60,false],
+        ['warmup','Warm-Up: High Knees / March','60 seconds','warmup',60,false]
+      );
+      for (let r = 1; r <= rounds; r++) {
+        list.push(
+          ['work','Incline Push-Ups','6–12 controlled reps','pushups',45,true],
+          ['rest','Rest','Next: Bodyweight Squats','squats',rest,false],
+          ['work','Bodyweight Squats','12–15 controlled reps','squats',45,true],
+          ['rest','Rest','Next: Doorway or Table Rows','rows',rest,false],
+          ['work','Doorway or Table Rows','8–12 controlled reps','rows',45,true],
+          ['rest','Rest','Next: Reverse Lunges','lunges',rest,false],
+          ['work','Reverse Lunges','8–10 reps per leg','lunges',50,true],
+          ['rest','Rest','Next: Forearm Plank','plank',rest,false],
+          ['work','Forearm Plank','30 second hold','plank',30,false],
+          ['rest','Rest','Next: Glute Bridges','bridges',rest,false],
+          ['work','Glute Bridges','12–15 controlled reps','bridges',45,true]
+        );
+        if (r < rounds) list.push(['rest','Round Complete','Prepare for round ' + (r + 1), 'pushups',Math.max(rest,75),false]);
+      }
+      return list.map(s => ({ type:s[0], title:s[1], target:s[2], exercise:s[3], duration:s[4], reps:s[5], round:s[0] === 'warmup' ? 0 : 0 }));
+    }
+
+    function mmss(seconds) {
+      seconds = Math.max(0, Math.floor(seconds));
+      return String(Math.floor(seconds/60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0');
+    }
+
+    function resetWorkout() {
+      clearInterval(interval); interval = null; running = false;
+      steps = buildSteps(); stepIndex = 0; remaining = steps[0]?.duration || 0;
+      renderWorkout();
+    }
+
+    function renderWorkout() {
+      const step = steps[stepIndex]; if (!step) return;
+      document.getElementById('exerciseTitle').textContent = step.title;
+      document.getElementById('exerciseTarget').textContent = step.target;
+      document.getElementById('timerDigits').textContent = mmss(remaining);
+      document.getElementById('phase').textContent = step.type === 'rest' ? 'REST' : step.type === 'warmup' ? 'WARM-UP' : 'WORK';
+      document.getElementById('roundLabel').textContent = step.type === 'warmup' ? 'Warm-Up Phase' : 'Full-Body Circuit';
+      document.getElementById('stepLabel').textContent = `Step ${stepIndex + 1} of ${steps.length}`;
+      document.getElementById('progress').style.width = `${Math.max(0, remaining / step.duration * 100)}%`;
+      document.getElementById('finishedEarly').classList.toggle('hidden', !step.reps);
+      document.getElementById('playPause').textContent = running ? 'PAUSE' : (stepIndex === 0 && remaining === step.duration ? 'START' : 'RESUME');
+      const ex = exercises[step.exercise];
+      document.getElementById('sequence').innerHTML = steps.map((s,i) =>
+        `<button type="button" data-jump="${i}" class="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs ${i === stepIndex ? 'border-emerald-400/60 bg-emerald-500/15 font-bold' : i < stepIndex ? 'border-slate-900 text-slate-500 line-through' : 'border-slate-800 bg-slate-950/60'}"><span>${i+1}. ${s.title}</span><span class="mono ${i===stepIndex?'text-lime-400':'text-slate-400'}">${s.duration}s</span></button>`
+      ).join('');
+    }
+
+    function tick() {
+      if (remaining > 1) {
+        remaining--;
+        renderWorkout();
+      } else {
+        nextStep();
+      }
+    }
+
+    function toggleWorkout() {
+      if (running) { clearInterval(interval); interval=null; running=false; renderWorkout(); return; }
+      running=true; interval=setInterval(tick,1000); renderWorkout();
+    }
+
+    function nextStep() {
+      if (stepIndex < steps.length - 1) { stepIndex++; remaining=steps[stepIndex].duration; renderWorkout(); }
+      else { clearInterval(interval); interval=null; running=false; remaining=0; renderWorkout(); showToast('Workout complete! Great work.'); }
+    }
+
+    document.getElementById('playPause').onclick=toggleWorkout;
+    document.getElementById('next').onclick=nextStep;
+    document.getElementById('finishedEarly').onclick=nextStep;
+    document.getElementById('previous').onclick=()=>{ if(stepIndex>0){stepIndex--;remaining=steps[stepIndex].duration;} renderWorkout(); };
+    document.getElementById('resetWorkout').onclick=resetWorkout;
+    document.getElementById('sequence').onclick=e=>{ const b=e.target.closest('[data-jump]'); if(b){stepIndex=+b.dataset.jump;remaining=steps[stepIndex].duration;renderWorkout();} };
+
+    document.querySelectorAll('[data-rounds]').forEach(b=>b.onclick=()=>{ rounds=+b.dataset.rounds; styleButtons('[data-rounds]',b,'bg-emerald-500 text-slate-950','bg-slate-950 text-slate-300'); resetWorkout(); });
+    document.querySelectorAll('[data-rest]').forEach(b=>b.onclick=()=>{ rest=+b.dataset.rest; styleButtons('[data-rest]',b,'bg-sky-500 text-slate-950','bg-slate-950 text-slate-300'); resetWorkout(); });
+    document.getElementById('warmup').onchange=e=>{ includeWarmup=e.target.checked; resetWorkout(); };
+
+    function styleButtons(selector, active, activeClass, inactiveClass) {
+      document.querySelectorAll(selector).forEach(b=>{ b.className='round-btn rounded-lg px-3 py-2 text-xs font-bold '+(b===active?activeClass:inactiveClass); });
+    }
+
+    let weekDone = {}; try { weekDone=JSON.parse(localStorage.getItem('strength_week')||'{}'); } catch(e) {}
+    function renderWeek() {
+      document.getElementById('weekList').innerHTML=weekPlan.map(d=>{
+        const done=!!weekDone[d[0]], action=d[4]?`<button data-open="${d[4]}" class="rounded-xl bg-slate-800 px-3 py-2 text-xs font-bold">Open ${d[4]==='timer'?'Workout':'Run'} →</button>`:'';
+        return `<div class="flex items-start justify-between gap-3 rounded-2xl border ${done?'border-lime-400/50':'border-slate-800'} bg-slate-900 p-4"><div class="flex gap-3"><button data-day="${d[0]}" class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border ${done?'border-lime-400 bg-lime-400 text-slate-950':'border-slate-600'}">${done?'✓':''}</button><div><div class="flex items-center gap-2"><strong class="${done?'text-slate-400 line-through':'text-white'}">${d[0]}</strong><span class="text-xs font-bold text-sky-300">${d[1]}</span></div><p class="mt-1 text-sm font-bold">${d[2]}</p><p class="mt-0.5 text-xs text-slate-400">${d[3]}</p></div></div>${action}</div>`;
+      }).join('');
+    }
+    document.getElementById('weekList').onclick=e=>{
+      const day=e.target.closest('[data-day]');
+      if(day){weekDone[day.dataset.day]=!weekDone[day.dataset.day];localStorage.setItem('strength_week',JSON.stringify(weekDone));renderWeek();}
+      const open=e.target.closest('[data-open]'); if(open) switchTab(open.dataset.open);
+    };
+    document.getElementById('resetWeek').onclick=()=>{weekDone={};localStorage.removeItem('strength_week');renderWeek();};
+
+    let runLogs=[]; try {runLogs=JSON.parse(localStorage.getItem('strength_runs')||'[]')}catch(e){}
+    let runElapsed=0, runStart=0, runTimer=null, runActive=false;
+    function runPace(total) { if(!total)return '00:00 /mi';const p=Math.round(total/1.5);return `${String(Math.floor(p/60)).padStart(2,'0')}:${String(p%60).padStart(2,'0')} /mi`; }
+    function formatTenths(ms){const tenth=Math.floor(ms/100), tenths=tenth%10,total=Math.floor(tenth/10);return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}.${tenths}`;}
+    function toggleRun(){
+      const b=document.getElementById('runToggle');
+      if(runActive){clearInterval(runTimer);runTimer=null;runActive=false;b.textContent='RESUME RUN';}
+      else{runActive=true;runStart=Date.now()-runElapsed;b.textContent='PAUSE RUN';runTimer=setInterval(()=>{runElapsed=Date.now()-runStart;document.getElementById('runDigits').textContent=formatTenths(runElapsed);document.getElementById('livePace').textContent=runPace(runElapsed/1000);},100);}
+    }
+    function resetRun(){clearInterval(runTimer);runTimer=null;runActive=false;runElapsed=0;document.getElementById('runDigits').textContent='00:00.0';document.getElementById('livePace').textContent='00:00 /mi';document.getElementById('runToggle').textContent='START RUN';}
+    function addRun(total){
+      if(total<60){showToast('Please enter or run at least one minute.');return;}
+      runLogs.unshift({date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),time:mmss(total),pace:runPace(total)});
+      runLogs=runLogs.slice(0,10);localStorage.setItem('strength_runs',JSON.stringify(runLogs));renderRuns();showToast(`Saved run: ${mmss(total)} (${runPace(total)})`);
+    }
+    function renderRuns(){
+      document.getElementById('runHistory').innerHTML=runLogs.length?runLogs.map(r=>`<div class="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-3 py-2"><div><span class="text-xs text-slate-400">${r.date}</span> <strong class="text-sm">1.5 miles in ${r.time}</strong></div><span class="mono rounded-lg bg-lime-400/15 px-2 py-1 text-xs font-bold text-lime-300">${r.pace}</span></div>`).join(''):'<p class="py-2 text-xs text-slate-500">No runs logged yet.</p>';
+    }
+    function updateManual(){
+      const mins=+document.getElementById('minutes').value||0,secs=+document.getElementById('seconds').value||0;
+      document.getElementById('manualPace').textContent=runPace(mins*60+secs);
+    }
+    document.getElementById('runToggle').onclick=toggleRun;
+    document.getElementById('runReset').onclick=resetRun;
+    document.getElementById('saveRun').onclick=()=>addRun(Math.round(runElapsed/1000));
+    document.getElementById('minutes').oninput=updateManual;
+    document.getElementById('seconds').oninput=updateManual;
+    document.getElementById('saveManual').onclick=()=>addRun((+document.getElementById('minutes').value||0)*60+(+document.getElementById('seconds').value||0));
+    document.getElementById('clearRuns').onclick=()=>{runLogs=[];localStorage.removeItem('strength_runs');renderRuns();};
+
+    function renderGuide(){
+      document.getElementById('guideCards').innerHTML=Object.values(exercises).map(e=>`<div class="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div class="flex justify-between"><h3 class="font-black">${e.title}</h3><span class="text-xs font-bold text-lime-400">${e.muscle}</span></div><ul class="mt-3 space-y-2 text-sm text-slate-300">${e.cues.map(c=>`<li>• ${c}</li>`).join('')}</ul></div>`).join('');
+    }
+
+    function switchTab(name){
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));
+      document.querySelectorAll('.tab').forEach(b=>b.className='tab rounded-xl px-2 py-2.5 text-xs font-bold sm:text-sm '+(b.dataset.tab===name?'bg-lime-400 text-slate-950':'text-slate-300'));
+    }
+    document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+
+    let toastTimer=null;
+    function showToast(text){const t=document.getElementById('toast');document.getElementById('toastText').textContent=text;t.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.add('hidden'),4000);}
+    let muted=false;
+    document.getElementById('mute').onclick=()=>{muted=!muted;document.getElementById('mute').textContent=muted?'Sound Off':'Sound On';};
+
+    styleButtons('[data-rounds]',document.querySelector('[data-rounds="2"]'),'bg-emerald-500 text-slate-950','bg-slate-950 text-slate-300');
+    styleButtons('[data-rest]',document.querySelector('[data-rest="60"]'),'bg-sky-500 text-slate-950','bg-slate-950 text-slate-300');
+    resetWorkout();renderWeek();renderRuns();renderGuide();switchTab('timer');
+  </script>
+</body>
+</html>
